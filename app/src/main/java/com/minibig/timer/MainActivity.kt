@@ -31,6 +31,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.minibig.timer.databinding.ActivityMainBinding
@@ -93,6 +94,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         store = PrefsStore(this)
 
@@ -273,8 +279,8 @@ class MainActivity : AppCompatActivity() {
         isTimerTab = timerTab
         val density = resources.displayMetrics.density
         val activeBg = GradientDrawable().apply {
-            cornerRadius = 22f * density
-            setColor(ContextCompat.getColor(this@MainActivity, R.color.surface_elevated))
+            cornerRadius = 9f * density
+            setColor(ContextCompat.getColor(this@MainActivity, R.color.surface_card))
         }
 
         val activeText = ContextCompat.getColor(this, R.color.text_primary)
@@ -321,11 +327,9 @@ class MainActivity : AppCompatActivity() {
             binding.ivTimerActionOff.setColorFilter(muted)
             binding.tvTimerActionOff.setTextColor(muted)
 
-            binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(this, R.color.accent_amber)
-            )
-            binding.btnStartTimer.setTextColor(Color.parseColor("#0B0F17"))
-            binding.btnStartTimer.iconTint = ColorStateList.valueOf(Color.parseColor("#0B0F17"))
+            binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(accentOn)
+            binding.btnStartTimer.setTextColor(Color.WHITE)
+            binding.btnStartTimer.iconTint = ColorStateList.valueOf(Color.WHITE)
         } else {
             binding.btnTimerActionOff.setCardBackgroundColor(ContextCompat.getColor(this, R.color.off_tint_bg))
             binding.btnTimerActionOff.strokeColor = accentOff
@@ -338,10 +342,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvTimerActionOn.setTextColor(muted)
 
             binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(accentOff)
-            binding.btnStartTimer.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
-            binding.btnStartTimer.iconTint = ColorStateList.valueOf(
-                ContextCompat.getColor(this, R.color.text_primary)
-            )
+            binding.btnStartTimer.setTextColor(Color.WHITE)
+            binding.btnStartTimer.iconTint = ColorStateList.valueOf(Color.WHITE)
         }
 
         binding.tvSelectedDuration.text = formatDurationKorean(selectedTimerMinutes)
@@ -353,7 +355,7 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getColor(this, R.color.off_tint_bg)
         }
         val selectedPresetText = if (selectedTimerTurnOn) accentOn else accentOff
-        val normalText = ContextCompat.getColor(this, R.color.text_primary)
+        val normalText = ContextCompat.getColor(this, R.color.text_secondary)
 
         val presets = listOf(
             binding.btnPreset5 to 5,
@@ -482,8 +484,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvActiveTimerBadge.visibility = View.VISIBLE
             binding.tvActiveTimerBadge.text = timers.size.toString()
             binding.tvActiveTimerBadge.background = GradientDrawable().apply {
-                cornerRadius = 9f * density
-                setColor(ContextCompat.getColor(this@MainActivity, R.color.accent_amber_soft))
+                cornerRadius = 8f * density
+                setColor(ContextCompat.getColor(this@MainActivity, R.color.accent_indigo))
             }
         } else {
             binding.tvActiveTimerBadge.visibility = View.GONE

@@ -125,8 +125,8 @@ class ScheduleAdapter(
             Calendar.SATURDAY to "토",
             Calendar.SUNDAY to "일"
         )
-        val sizePx = (20 * density).toInt()
-        val marginPx = (3 * density).toInt()
+        val sizePx = (18 * density).toInt()
+        val marginPx = (2.5f * density).toInt()
         val mutedText = ContextCompat.getColor(ctx, R.color.text_muted)
         val mutedBg = ContextCompat.getColor(ctx, R.color.surface_elevated)
 
@@ -134,7 +134,7 @@ class ScheduleAdapter(
             val active = (daysMask and (1 shl (calDay - 1))) != 0
             val dot = TextView(ctx).apply {
                 text = label
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
                 setTextColor(if (active) accentColor else mutedText)
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
