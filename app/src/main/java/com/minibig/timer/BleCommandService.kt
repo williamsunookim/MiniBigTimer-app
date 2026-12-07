@@ -22,7 +22,9 @@ class BleCommandService : Service() {
         ensureChannels()
 
         val turnOn = intent?.getBooleanExtra(ScheduleManager.EXTRA_TURN_ON, false) ?: false
+        val isTimer = intent?.getBooleanExtra(ScheduleManager.EXTRA_IS_TIMER, false) ?: false
         val scheduleId = intent?.getIntExtra(ScheduleManager.EXTRA_SCHEDULE_ID, -1) ?: -1
+        val timerId = intent?.getIntExtra(ScheduleManager.EXTRA_TIMER_ID, -1) ?: -1
         val label = intent?.getStringExtra(ScheduleManager.EXTRA_LABEL) ?: "수동 제어"
         val actionText = if (turnOn) "불 켜기 (ON)" else "불 끄기 (OFF)"
 
@@ -58,8 +60,13 @@ class BleCommandService : Service() {
                     )
                 }
 
+                // 타이머 완료 시 목록에서 제거
+                if (isTimer && timerId != -1) {
+                    store.removeTimer(timerId)
+                }
+
                 // 예약 실행이었다면 다음 스케줄 재등록 또는 1회성 비활성화
-                if (scheduleId != -1) {
+                if (!isTimer && scheduleId != -1) {
                     val schedules = store.getSchedules()
                     val idx = schedules.indexOfFirst { it.id == scheduleId }
                     if (idx != -1) {

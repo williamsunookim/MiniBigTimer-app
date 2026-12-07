@@ -6,7 +6,8 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
     app:cardBackgroundColor="@color/surface_card"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
     app:strokeColor="@color/divider"
     app:strokeWidth="1dp">
 
@@ -17,9 +18,28 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
+        <!-- 원형 ON/OFF 아이콘 배지 -->
+        <FrameLayout
+            android:id="@+id/frameActionIcon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_off">
+
+            <ImageView
+                android:id="@+id/ivActionIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="동작 아이콘"
+                android:src="@drawable/ic_bulb_off"
+                app:tint="@color/accent_indigo" />
+        </FrameLayout>
+
+        <!-- 시간 + 비주얼 요일 도트 -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -33,31 +53,32 @@
                     android:id="@+id/tvTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:text="23:00"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvActionBadge"
+                    android:id="@+id/tvLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    android:text="불 끄기"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:layout_marginStart="8dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvDaysAndLabel"
+            <!-- 요일 시각 배지 (동적으로 7개 칩 또는 1회 배지 표시) -->
+            <LinearLayout
+                android:id="@+id/layoutDayDots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="매일 · 취침 소등"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
         </LinearLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch
@@ -69,10 +90,12 @@
             android:id="@+id/btnDelete"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="삭제"
-            android:src="@android:drawable/ic_menu_delete"
-            app:tint="@color/text_secondary" />
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/text_muted" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

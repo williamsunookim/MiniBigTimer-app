@@ -9,6 +9,8 @@ import java.util.Calendar
 
 object ScheduleManager {
     const val EXTRA_SCHEDULE_ID = "extra_schedule_id"
+    const val EXTRA_TIMER_ID = "extra_timer_id"
+    const val EXTRA_IS_TIMER = "extra_is_timer"
     const val EXTRA_TURN_ON = "extra_turn_on"
     const val EXTRA_LABEL = "extra_label"
 
@@ -43,9 +45,53 @@ object ScheduleManager {
         if (!item.enabled) return
 
         val triggerAt = computeNextTriggerMillis(item) ?: return
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pendingIntent = buildPendingIntent(context, item)
+        val pendingIntent = buildSchedulePendingIntent(context, item)
+        setExactAlarm(context, triggerAt, pendingIntent)
+    }
 
+    fun scheduleTimer(context: Context, item: TimerItem) {
+        cancel(context, item.id)
+        if (item.triggerAtMillis <= System.currentTimeMillis()) return
+
+        val pendingIntent = buildTimerPendingIntent(context, item)
+        setExactAlarm(context, item.triggerAtMillis, pendingIntent)
+    }
+
+    fun cancel(context: Context, requestId: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AlarmReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
+    }
+
+    fun rescheduleAll(context: Context) {
+        val store = PrefsStore(context)
+        store.getSchedules().forEach { item ->
+            if (item.enabled) {
+                schedule(context, item)
+            } else {
+                cancel(context, item.id)
+            }
+        }
+
+        val now = System.currentTimeMillis()
+        val timers = store.getTimers()
+        val activeTimers = timers.filter { it.triggerAtMillis > now + 1000L }
+        if (activeTimers.size != timers.size) {
+            store.saveTimers(activeTimers)
+        }
+        activeTimers.forEach { timer ->
+            scheduleTimer(context, timer)
+        }
+    }
+
+    private fun setExactAlarm(context: Context, triggerAt: Long, pendingIntent: PendingIntent) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (alarmManager.canScheduleExactAlarms()) {
@@ -77,34 +123,29 @@ object ScheduleManager {
         }
     }
 
-    fun cancel(context: Context, scheduleId: Int) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, AlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
+    private fun buildSchedulePendingIntent(context: Context, item: ScheduleItem): PendingIntent {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra(EXTRA_IS_TIMER, false)
+            putExtra(EXTRA_SCHEDULE_ID, item.id)
+            putExtra(EXTRA_TIMER_ID, -1)
+            putExtra(EXTRA_TURN_ON, item.turnOn)
+            putExtra(EXTRA_LABEL, item.label.ifBlank { item.formattedTime() })
+        }
+        return PendingIntent.getBroadcast(
             context,
-            scheduleId,
+            item.id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.cancel(pendingIntent)
     }
 
-    fun rescheduleAll(context: Context) {
-        val store = PrefsStore(context)
-        store.getSchedules().forEach { item ->
-            if (item.enabled) {
-                schedule(context, item)
-            } else {
-                cancel(context, item.id)
-            }
-        }
-    }
-
-    private fun buildPendingIntent(context: Context, item: ScheduleItem): PendingIntent {
+    private fun buildTimerPendingIntent(context: Context, item: TimerItem): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
-            putExtra(EXTRA_SCHEDULE_ID, item.id)
+            putExtra(EXTRA_IS_TIMER, true)
+            putExtra(EXTRA_SCHEDULE_ID, -1)
+            putExtra(EXTRA_TIMER_ID, item.id)
             putExtra(EXTRA_TURN_ON, item.turnOn)
-            putExtra(EXTRA_LABEL, item.label.ifBlank { item.formattedTime() })
+            putExtra(EXTRA_LABEL, item.label.ifBlank { "타이머" })
         }
         return PendingIntent.getBroadcast(
             context,

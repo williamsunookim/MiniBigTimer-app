@@ -85,6 +85,55 @@ class PrefsStore(context: Context) {
         return next
     }
 
+    fun getTimers(): MutableList<TimerItem> {
+        val raw = prefs.getString(KEY_TIMERS, "[]") ?: "[]"
+        val result = mutableListOf<TimerItem>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                result.add(
+                    TimerItem(
+                        id = obj.getInt("id"),
+                        label = obj.optString("label", ""),
+                        durationMillis = obj.getLong("durationMillis"),
+                        triggerAtMillis = obj.getLong("triggerAtMillis"),
+                        turnOn = obj.getBoolean("turnOn")
+                    )
+                )
+            }
+        } catch (_: Exception) {
+        }
+        return result.sortedBy { it.triggerAtMillis }.toMutableList()
+    }
+
+    fun saveTimers(list: List<TimerItem>) {
+        val arr = JSONArray()
+        list.forEach { item ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", item.id)
+                    put("label", item.label)
+                    put("durationMillis", item.durationMillis)
+                    put("triggerAtMillis", item.triggerAtMillis)
+                    put("turnOn", item.turnOn)
+                }
+            )
+        }
+        prefs.edit().putString(KEY_TIMERS, arr.toString()).apply()
+    }
+
+    fun removeTimer(timerId: Int) {
+        val updated = getTimers().filterNot { it.id == timerId }
+        saveTimers(updated)
+    }
+
+    fun nextTimerId(): Int {
+        val next = prefs.getInt(KEY_NEXT_TIMER_ID, 10000) + 1
+        prefs.edit().putInt(KEY_NEXT_TIMER_ID, next).apply()
+        return next
+    }
+
     fun appendLog(message: String) {
         val fmt = SimpleDateFormat("MM-dd HH:mm:ss", Locale.KOREA)
         val entry = "[${fmt.format(Date())}] $message"
@@ -116,7 +165,9 @@ class PrefsStore(context: Context) {
     companion object {
         private const val KEY_DEVICE = "device_config"
         private const val KEY_SCHEDULES = "schedules"
+        private const val KEY_TIMERS = "countdown_timers"
         private const val KEY_NEXT_ID = "next_schedule_id"
+        private const val KEY_NEXT_TIMER_ID = "next_timer_id"
         private const val KEY_LOGS = "execution_logs"
     }
 }
