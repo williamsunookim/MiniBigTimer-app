@@ -1,0 +1,1 @@
+# MiniBig Timer ProGuard rules

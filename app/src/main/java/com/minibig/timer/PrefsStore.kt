@@ -1,0 +1,122 @@
+package com.minibig.timer
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class PrefsStore(context: Context) {
+    private val prefs = context.getSharedPreferences("minibig_timer_prefs", Context.MODE_PRIVATE)
+
+    fun saveDevice(device: DeviceConfig) {
+        val obj = JSONObject().apply {
+            put("address", device.address)
+            put("name", device.name)
+            put("idvHex", device.idvHex)
+            put("isLegacy", device.isLegacy)
+            put("dpId", device.dpId)
+        }
+        prefs.edit().putString(KEY_DEVICE, obj.toString()).apply()
+    }
+
+    fun getDevice(): DeviceConfig? {
+        val raw = prefs.getString(KEY_DEVICE, null) ?: return null
+        return try {
+            val obj = JSONObject(raw)
+            DeviceConfig(
+                address = obj.getString("address"),
+                name = obj.optString("name", "MiniBig"),
+                idvHex = obj.optString("idvHex", "0000"),
+                isLegacy = obj.optBoolean("isLegacy", false),
+                dpId = obj.optInt("dpId", 0)
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun getSchedules(): MutableList<ScheduleItem> {
+        val raw = prefs.getString(KEY_SCHEDULES, "[]") ?: "[]"
+        val result = mutableListOf<ScheduleItem>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                result.add(
+                    ScheduleItem(
+                        id = obj.getInt("id"),
+                        label = obj.optString("label", ""),
+                        hour = obj.getInt("hour"),
+                        minute = obj.getInt("minute"),
+                        turnOn = obj.getBoolean("turnOn"),
+                        daysMask = obj.optInt("daysMask", 0),
+                        enabled = obj.optBoolean("enabled", true)
+                    )
+                )
+            }
+        } catch (_: Exception) {
+        }
+        return result.sortedWith(compareBy({ it.hour }, { it.minute })).toMutableList()
+    }
+
+    fun saveSchedules(list: List<ScheduleItem>) {
+        val arr = JSONArray()
+        list.forEach { item ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", item.id)
+                    put("label", item.label)
+                    put("hour", item.hour)
+                    put("minute", item.minute)
+                    put("turnOn", item.turnOn)
+                    put("daysMask", item.daysMask)
+                    put("enabled", item.enabled)
+                }
+            )
+        }
+        prefs.edit().putString(KEY_SCHEDULES, arr.toString()).apply()
+    }
+
+    fun nextScheduleId(): Int {
+        val next = prefs.getInt(KEY_NEXT_ID, 100) + 1
+        prefs.edit().putInt(KEY_NEXT_ID, next).apply()
+        return next
+    }
+
+    fun appendLog(message: String) {
+        val fmt = SimpleDateFormat("MM-dd HH:mm:ss", Locale.KOREA)
+        val entry = "[${fmt.format(Date())}] $message"
+        val current = getLogs().toMutableList()
+        current.add(0, entry)
+        val trimmed = current.take(40)
+        val arr = JSONArray()
+        trimmed.forEach { arr.put(it) }
+        prefs.edit().putString(KEY_LOGS, arr.toString()).apply()
+    }
+
+    fun getLogs(): List<String> {
+        val raw = prefs.getString(KEY_LOGS, "[]") ?: "[]"
+        val list = mutableListOf<String>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                list.add(arr.getString(i))
+            }
+        } catch (_: Exception) {
+        }
+        return list
+    }
+
+    fun clearLogs() {
+        prefs.edit().putString(KEY_LOGS, "[]").apply()
+    }
+
+    companion object {
+        private const val KEY_DEVICE = "device_config"
+        private const val KEY_SCHEDULES = "schedules"
+        private const val KEY_NEXT_ID = "next_schedule_id"
+        private const val KEY_LOGS = "execution_logs"
+    }
+}
