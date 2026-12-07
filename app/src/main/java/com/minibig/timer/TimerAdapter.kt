@@ -43,7 +43,7 @@ class TimerAdapter(
 
         val accentColor = ContextCompat.getColor(
             ctx,
-            if (item.turnOn) R.color.accent_amber_soft else R.color.accent_indigo
+            if (item.turnOn) R.color.accent_amber else R.color.accent_blue
         )
 
         b.progressTimer.setIndicatorColor(accentColor)
@@ -55,7 +55,7 @@ class TimerAdapter(
         b.ivTimerIcon.setColorFilter(accentColor)
 
         b.tvRemaining.text = item.formattedRemaining(now)
-        val actionTag = if (item.turnOn) "ON" else "OFF"
+        val actionTag = if (item.turnOn) "켜기" else "끄기"
         b.tvTargetInfo.text = "${item.formattedTargetTime()} · $actionTag"
 
         b.btnCancelTimer.setOnClickListener { onCancel(item) }

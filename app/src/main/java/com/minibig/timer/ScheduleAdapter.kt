@@ -1,9 +1,8 @@
 package com.minibig.timer
 
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -46,11 +45,7 @@ class ScheduleAdapter(
 
         val accentColor = ContextCompat.getColor(
             ctx,
-            if (item.turnOn) R.color.accent_amber_soft else R.color.accent_indigo
-        )
-        val tintBgColor = ContextCompat.getColor(
-            ctx,
-            if (item.turnOn) R.color.on_tint_bg else R.color.off_tint_bg
+            if (item.turnOn) R.color.accent_amber else R.color.accent_indigo
         )
 
         b.frameActionIcon.setBackgroundResource(
@@ -70,9 +65,9 @@ class ScheduleAdapter(
             b.tvLabel.text = item.label
         }
 
-        renderDayDots(ctx, b.layoutDayDots, item.daysMask, accentColor, tintBgColor)
+        renderMinimalDays(ctx, b.layoutDayDots, item.daysMask)
 
-        val contentAlpha = if (item.enabled) 1.0f else 0.45f
+        val contentAlpha = if (item.enabled) 1.0f else 0.38f
         b.frameActionIcon.alpha = contentAlpha
         b.tvTime.alpha = contentAlpha
         b.tvLabel.alpha = contentAlpha
@@ -88,31 +83,21 @@ class ScheduleAdapter(
         b.btnDelete.setOnClickListener { onDelete(item) }
     }
 
-    private fun renderDayDots(
+    private fun renderMinimalDays(
         ctx: Context,
         container: LinearLayout,
-        daysMask: Int,
-        accentColor: Int,
-        tintBgColor: Int
+        daysMask: Int
     ) {
         container.removeAllViews()
-        val density = ctx.resources.displayMetrics.density
+        val secondary = ContextCompat.getColor(ctx, R.color.text_secondary)
 
-        if (daysMask == 0) {
-            val pill = TextView(ctx).apply {
-                text = "1회"
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                setTextColor(accentColor)
-                gravity = Gravity.CENTER
-                val padH = (8 * density).toInt()
-                val padV = (2 * density).toInt()
-                setPadding(padH, padV, padH, padV)
-                background = GradientDrawable().apply {
-                    cornerRadius = 10f * density
-                    setColor(tintBgColor)
-                }
+        if (daysMask == 0 || daysMask == 0b1111111) {
+            val tv = TextView(ctx).apply {
+                text = if (daysMask == 0) "1회" else "매일"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                setTextColor(secondary)
             }
-            container.addView(pill)
+            container.addView(tv)
             return
         }
 
@@ -125,27 +110,26 @@ class ScheduleAdapter(
             Calendar.SATURDAY to "토",
             Calendar.SUNDAY to "일"
         )
-        val sizePx = (18 * density).toInt()
-        val marginPx = (2.5f * density).toInt()
-        val mutedText = ContextCompat.getColor(ctx, R.color.text_muted)
-        val mutedBg = ContextCompat.getColor(ctx, R.color.surface_elevated)
+        val density = ctx.resources.displayMetrics.density
+        val gapPx = (5 * density).toInt()
+        val activeColor = ContextCompat.getColor(ctx, R.color.text_primary)
+        val inactiveColor = ContextCompat.getColor(ctx, R.color.divider)
 
         dayOrder.forEachIndexed { index, (calDay, label) ->
             val active = (daysMask and (1 shl (calDay - 1))) != 0
-            val dot = TextView(ctx).apply {
+            val tv = TextView(ctx).apply {
                 text = label
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
-                setTextColor(if (active) accentColor else mutedText)
-                gravity = Gravity.CENTER
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(if (active) tintBgColor else mutedBg)
-                }
-                layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
-                    if (index > 0) marginStart = marginPx
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextColor(if (active) activeColor else inactiveColor)
+                setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (index > 0) marginStart = gapPx
                 }
             }
-            container.addView(dot)
+            container.addView(tv)
         }
     }
 

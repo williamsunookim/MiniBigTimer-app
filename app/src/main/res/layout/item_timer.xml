@@ -6,43 +6,43 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     app:cardBackgroundColor="@color/surface_card"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/divider"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp">
 
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp">
+            android:layout_width="40dp"
+            android:layout_height="40dp">
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progressTimer"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_gravity="center"
                 android:max="1000"
                 android:progress="1000"
-                app:indicatorColor="@color/accent_indigo"
-                app:indicatorSize="40dp"
+                app:indicatorColor="@color/accent_blue"
+                app:indicatorSize="38dp"
                 app:trackColor="@color/track_dark"
-                app:trackCornerRadius="3dp"
-                app:trackThickness="3dp" />
+                app:trackCornerRadius="2dp"
+                app:trackThickness="2.5dp" />
 
             <ImageView
                 android:id="@+id/ivTimerIcon"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
                 android:layout_gravity="center"
                 android:contentDescription="동작"
                 android:src="@drawable/ic_bulb_off"
-                app:tint="@color/accent_indigo" />
+                app:tint="@color/accent_blue" />
         </FrameLayout>
 
         <LinearLayout
@@ -56,42 +56,27 @@
                 android:id="@+id/tvRemaining"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-light"
                 android:fontFeatureSettings="tnum"
+                android:letterSpacing="-0.02"
                 android:text="29:59"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="24sp" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvTargetInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
-                    android:contentDescription="예정 시각"
-                    android:src="@drawable/ic_clock_outline"
-                    app:tint="@color/text_muted" />
-
-                <TextView
-                    android:id="@+id/tvTargetInfo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:text="13:30 · OFF"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
+                android:text="13:30 · 끄기"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnCancelTimer"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_circle_surface"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_circle_red_tint"
             android:contentDescription="타이머 취소"
             android:padding="8dp"
             android:scaleType="centerInside"

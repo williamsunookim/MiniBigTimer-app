@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.MiniBigTimer" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/primary_ink</item>
+        <item name="colorPrimary">@color/accent_blue</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondary">@color/accent_indigo</item>
+        <item name="colorSecondary">@color/accent_amber</item>
         <item name="colorSurface">@color/surface_card</item>
         <item name="android:windowBackground">@color/bg_dark</item>
         <item name="android:statusBarColor">@color/bg_dark</item>

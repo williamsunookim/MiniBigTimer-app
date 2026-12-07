@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_dark">#F4F6F9</color>
+    <!-- Apple iOS 18 System Light Palette -->
+    <color name="bg_dark">#F2F2F7</color>
     <color name="surface_card">#FFFFFF</color>
-    <color name="surface_elevated">#EDF1F6</color>
-    <color name="accent_amber">#F59E0B</color>
-    <color name="accent_amber_soft">#D97706</color>
-    <color name="accent_blue">#3B82F6</color>
-    <color name="accent_indigo">#4F46E5</color>
-    <color name="accent_green">#059669</color>
-    <color name="accent_red">#DC2626</color>
-    <color name="text_primary">#111827</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="text_muted">#94A3B8</color>
-    <color name="divider">#E5EAF1</color>
+    <color name="surface_elevated">#E5E5EA</color>
+    <color name="surface_subtle">#F2F2F7</color>
 
-    <color name="on_tint_bg">#FEF3C7</color>
-    <color name="on_tint_stroke">#FDE68A</color>
-    <color name="off_tint_bg">#EEF2FF</color>
-    <color name="off_tint_stroke">#C7D2FE</color>
-    <color name="track_dark">#E2E8F0</color>
-    <color name="primary_ink">#18181B</color>
+    <color name="accent_amber">#FF9500</color>
+    <color name="accent_amber_soft">#FF9500</color>
+    <color name="accent_blue">#007AFF</color>
+    <color name="accent_indigo">#5856D6</color>
+    <color name="accent_green">#34C759</color>
+    <color name="accent_red">#FF3B30</color>
+
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#8E8E93</color>
+    <color name="text_muted">#AEAEB2</color>
+    <color name="divider">#E5E5EA</color>
+
+    <color name="on_tint_bg">#22FF9500</color>
+    <color name="on_tint_stroke">#00000000</color>
+    <color name="off_tint_bg">#1C5856D6</color>
+    <color name="off_tint_stroke">#00000000</color>
+    <color name="red_tint_bg">#1AFF3B30</color>
+    <color name="blue_tint_bg">#1A007AFF</color>
+    <color name="track_dark">#E5E5EA</color>
+    <color name="primary_ink">#000000</color>
 </resources>

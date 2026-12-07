@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity() {
         isTimerTab = timerTab
         val density = resources.displayMetrics.density
         val activeBg = GradientDrawable().apply {
-            cornerRadius = 9f * density
+            cornerRadius = 7f * density
             setColor(ContextCompat.getColor(this@MainActivity, R.color.surface_card))
         }
 
@@ -288,20 +288,20 @@ class MainActivity : AppCompatActivity() {
 
         if (timerTab) {
             binding.tabTimer.background = activeBg
+            binding.tabTimer.elevation = 1.5f * density
             binding.tabSchedule.background = null
-            binding.ivTabTimer.setColorFilter(activeText)
+            binding.tabSchedule.elevation = 0f
             binding.tvTabTimer.setTextColor(activeText)
-            binding.ivTabSchedule.setColorFilter(inactiveText)
             binding.tvTabSchedule.setTextColor(inactiveText)
             binding.panelTimer.visibility = View.VISIBLE
             binding.panelSchedule.visibility = View.GONE
             binding.fabAddSchedule.visibility = View.GONE
         } else {
             binding.tabTimer.background = null
+            binding.tabTimer.elevation = 0f
             binding.tabSchedule.background = activeBg
-            binding.ivTabTimer.setColorFilter(inactiveText)
+            binding.tabSchedule.elevation = 1.5f * density
             binding.tvTabTimer.setTextColor(inactiveText)
-            binding.ivTabSchedule.setColorFilter(activeText)
             binding.tvTabSchedule.setTextColor(activeText)
             binding.panelTimer.visibility = View.GONE
             binding.panelSchedule.visibility = View.VISIBLE
@@ -310,52 +310,50 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTimerBuilderUi() {
-        val accentOn = ContextCompat.getColor(this, R.color.accent_amber_soft)
+        val density = resources.displayMetrics.density
+        val accentOn = ContextCompat.getColor(this, R.color.accent_amber)
         val accentOff = ContextCompat.getColor(this, R.color.accent_indigo)
+        val accentBlue = ContextCompat.getColor(this, R.color.accent_blue)
+        val primaryText = ContextCompat.getColor(this, R.color.text_primary)
         val muted = ContextCompat.getColor(this, R.color.text_secondary)
-        val divider = ContextCompat.getColor(this, R.color.divider)
-        val surfaceElevated = ContextCompat.getColor(this, R.color.surface_elevated)
+        val whiteCard = ContextCompat.getColor(this, R.color.surface_card)
+        val surfaceSubtle = ContextCompat.getColor(this, R.color.surface_subtle)
 
         if (selectedTimerTurnOn) {
-            binding.btnTimerActionOn.setCardBackgroundColor(ContextCompat.getColor(this, R.color.on_tint_bg))
-            binding.btnTimerActionOn.strokeColor = accentOn
+            binding.btnTimerActionOn.setCardBackgroundColor(whiteCard)
+            binding.btnTimerActionOn.cardElevation = 1.5f * density
             binding.ivTimerActionOn.setColorFilter(accentOn)
-            binding.tvTimerActionOn.setTextColor(accentOn)
+            binding.tvTimerActionOn.setTextColor(primaryText)
 
-            binding.btnTimerActionOff.setCardBackgroundColor(surfaceElevated)
-            binding.btnTimerActionOff.strokeColor = divider
+            binding.btnTimerActionOff.setCardBackgroundColor(Color.TRANSPARENT)
+            binding.btnTimerActionOff.cardElevation = 0f
             binding.ivTimerActionOff.setColorFilter(muted)
             binding.tvTimerActionOff.setTextColor(muted)
 
             binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(accentOn)
-            binding.btnStartTimer.setTextColor(Color.WHITE)
-            binding.btnStartTimer.iconTint = ColorStateList.valueOf(Color.WHITE)
         } else {
-            binding.btnTimerActionOff.setCardBackgroundColor(ContextCompat.getColor(this, R.color.off_tint_bg))
-            binding.btnTimerActionOff.strokeColor = accentOff
+            binding.btnTimerActionOff.setCardBackgroundColor(whiteCard)
+            binding.btnTimerActionOff.cardElevation = 1.5f * density
             binding.ivTimerActionOff.setColorFilter(accentOff)
-            binding.tvTimerActionOff.setTextColor(accentOff)
+            binding.tvTimerActionOff.setTextColor(primaryText)
 
-            binding.btnTimerActionOn.setCardBackgroundColor(surfaceElevated)
-            binding.btnTimerActionOn.strokeColor = divider
+            binding.btnTimerActionOn.setCardBackgroundColor(Color.TRANSPARENT)
+            binding.btnTimerActionOn.cardElevation = 0f
             binding.ivTimerActionOn.setColorFilter(muted)
             binding.tvTimerActionOn.setTextColor(muted)
 
-            binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(accentOff)
-            binding.btnStartTimer.setTextColor(Color.WHITE)
-            binding.btnStartTimer.iconTint = ColorStateList.valueOf(Color.WHITE)
+            binding.btnStartTimer.backgroundTintList = ColorStateList.valueOf(accentBlue)
         }
 
         binding.tvSelectedDuration.text = formatDurationKorean(selectedTimerMinutes)
         updateTimerEstimateText()
 
-        val selectedPresetColor = if (selectedTimerTurnOn) {
+        val selectedPresetBg = if (selectedTimerTurnOn) {
             ContextCompat.getColor(this, R.color.on_tint_bg)
         } else {
-            ContextCompat.getColor(this, R.color.off_tint_bg)
+            ContextCompat.getColor(this, R.color.blue_tint_bg)
         }
-        val selectedPresetText = if (selectedTimerTurnOn) accentOn else accentOff
-        val normalText = ContextCompat.getColor(this, R.color.text_secondary)
+        val selectedPresetText = if (selectedTimerTurnOn) accentOn else accentBlue
 
         val presets = listOf(
             binding.btnPreset5 to 5,
@@ -366,9 +364,9 @@ class MainActivity : AppCompatActivity() {
         presets.forEach { (btn, mins) ->
             val selected = selectedTimerMinutes == mins
             btn.backgroundTintList = ColorStateList.valueOf(
-                if (selected) selectedPresetColor else surfaceElevated
+                if (selected) selectedPresetBg else surfaceSubtle
             )
-            btn.setTextColor(if (selected) selectedPresetText else normalText)
+            btn.setTextColor(if (selected) selectedPresetText else muted)
         }
     }
 
@@ -381,8 +379,8 @@ class MainActivity : AppCompatActivity() {
             targetCal.get(Calendar.HOUR_OF_DAY),
             targetCal.get(Calendar.MINUTE)
         )
-        val actionStr = if (selectedTimerTurnOn) "ON" else "OFF"
-        binding.tvEstimatedTime.text = "$targetStr $actionStr · 탭하여 직접 설정"
+        val actionStr = if (selectedTimerTurnOn) "켜기" else "끄기"
+        binding.tvEstimatedTime.text = "$targetStr $actionStr · 탭하여 변경"
     }
 
     private fun formatDurationKorean(totalMinutes: Int): String {
@@ -484,8 +482,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvActiveTimerBadge.visibility = View.VISIBLE
             binding.tvActiveTimerBadge.text = timers.size.toString()
             binding.tvActiveTimerBadge.background = GradientDrawable().apply {
-                cornerRadius = 8f * density
-                setColor(ContextCompat.getColor(this@MainActivity, R.color.accent_indigo))
+                cornerRadius = 7.5f * density
+                setColor(ContextCompat.getColor(this@MainActivity, R.color.accent_amber))
             }
         } else {
             binding.tvActiveTimerBadge.visibility = View.GONE
@@ -720,30 +718,31 @@ class MainActivity : AppCompatActivity() {
         var pickTurnOn = editing?.turnOn ?: false
 
         fun updateActionCards() {
-            val accentOn = ContextCompat.getColor(this, R.color.accent_amber_soft)
+            val density = resources.displayMetrics.density
+            val accentOn = ContextCompat.getColor(this, R.color.accent_amber)
             val accentOff = ContextCompat.getColor(this, R.color.accent_indigo)
+            val primaryText = ContextCompat.getColor(this, R.color.text_primary)
             val muted = ContextCompat.getColor(this, R.color.text_secondary)
-            val divider = ContextCompat.getColor(this, R.color.divider)
-            val surfaceElevated = ContextCompat.getColor(this, R.color.surface_elevated)
+            val whiteCard = ContextCompat.getColor(this, R.color.surface_card)
 
             if (pickTurnOn) {
-                dlgBinding.cardPickOn.setCardBackgroundColor(ContextCompat.getColor(this, R.color.on_tint_bg))
-                dlgBinding.cardPickOn.strokeColor = accentOn
+                dlgBinding.cardPickOn.setCardBackgroundColor(whiteCard)
+                dlgBinding.cardPickOn.cardElevation = 1.5f * density
                 dlgBinding.ivPickOn.setColorFilter(accentOn)
-                dlgBinding.tvPickOn.setTextColor(accentOn)
+                dlgBinding.tvPickOn.setTextColor(primaryText)
 
-                dlgBinding.cardPickOff.setCardBackgroundColor(surfaceElevated)
-                dlgBinding.cardPickOff.strokeColor = divider
+                dlgBinding.cardPickOff.setCardBackgroundColor(Color.TRANSPARENT)
+                dlgBinding.cardPickOff.cardElevation = 0f
                 dlgBinding.ivPickOff.setColorFilter(muted)
                 dlgBinding.tvPickOff.setTextColor(muted)
             } else {
-                dlgBinding.cardPickOff.setCardBackgroundColor(ContextCompat.getColor(this, R.color.off_tint_bg))
-                dlgBinding.cardPickOff.strokeColor = accentOff
+                dlgBinding.cardPickOff.setCardBackgroundColor(whiteCard)
+                dlgBinding.cardPickOff.cardElevation = 1.5f * density
                 dlgBinding.ivPickOff.setColorFilter(accentOff)
-                dlgBinding.tvPickOff.setTextColor(accentOff)
+                dlgBinding.tvPickOff.setTextColor(primaryText)
 
-                dlgBinding.cardPickOn.setCardBackgroundColor(surfaceElevated)
-                dlgBinding.cardPickOn.strokeColor = divider
+                dlgBinding.cardPickOn.setCardBackgroundColor(Color.TRANSPARENT)
+                dlgBinding.cardPickOn.cardElevation = 0f
                 dlgBinding.ivPickOn.setColorFilter(muted)
                 dlgBinding.tvPickOn.setTextColor(muted)
             }
