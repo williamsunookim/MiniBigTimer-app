@@ -38,6 +38,8 @@ import com.minibig.timer.databinding.DialogCustomTimerBinding
 import com.minibig.timer.databinding.DialogLogsBinding
 import com.minibig.timer.databinding.DialogScheduleBinding
 import java.util.Calendar
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : AppCompatActivity() {
 
@@ -46,6 +48,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scheduleAdapter: ScheduleAdapter
     private lateinit var timerAdapter: TimerAdapter
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val batteryExecutor = Executors.newSingleThreadExecutor()
+    private val isReadingBattery = AtomicBoolean(false)
 
     private var isTimerTab = true
     private var selectedTimerTurnOn = false
@@ -142,6 +146,9 @@ class MainActivity : AppCompatActivity() {
                 requestRequiredPermissions()
             }
         }
+        binding.cardBatteryPill.setOnClickListener {
+            fetchBatteryLevel(userInitiated = true)
+        }
         binding.btnBatteryOptimize.setOnClickListener { requestBatteryOptimizationExemption() }
         binding.btnLogs.setOnClickListener { showLogsDialog() }
 
@@ -222,6 +229,15 @@ class MainActivity : AppCompatActivity() {
         refreshUi()
         mainHandler.removeCallbacks(timerTicker)
         mainHandler.post(timerTicker)
+
+        val device = store.getDevice()
+        if (device != null && hasBlePermissions()) {
+            val stale = store.getBatteryPercent() == null ||
+                (System.currentTimeMillis() - store.getBatteryUpdatedAt() > 15 * 60_000L)
+            if (stale) {
+                fetchBatteryLevel(userInitiated = false)
+            }
+        }
     }
 
     override fun onPause() {
@@ -231,6 +247,11 @@ class MainActivity : AppCompatActivity() {
             unregisterReceiver(logUpdateReceiver)
         } catch (_: Exception) {
         }
+    }
+
+    override fun onDestroy() {
+        batteryExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     private fun animateTilePress(view: View) {
@@ -434,9 +455,12 @@ class MainActivity : AppCompatActivity() {
         if (device == null) {
             binding.viewDeviceDot.setBackgroundResource(R.drawable.bg_dot_disconnected)
             binding.tvDeviceName.text = "기기 연결"
+            binding.cardBatteryPill.visibility = View.GONE
         } else {
             binding.viewDeviceDot.setBackgroundResource(R.drawable.bg_dot_connected)
             binding.tvDeviceName.text = device.name
+            binding.cardBatteryPill.visibility = View.VISIBLE
+            renderBatteryPill()
         }
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -468,6 +492,78 @@ class MainActivity : AppCompatActivity() {
         val schedules = store.getSchedules()
         binding.layoutEmptySchedules.visibility = if (schedules.isEmpty()) View.VISIBLE else View.GONE
         scheduleAdapter.submitList(schedules)
+    }
+
+    private fun renderBatteryPill() {
+        val muted = ContextCompat.getColor(this, R.color.text_secondary)
+        if (isReadingBattery.get()) {
+            binding.cardBatteryPill.alpha = 0.6f
+            binding.ivBatteryIcon.setImageResource(R.drawable.ic_battery_unknown)
+            binding.ivBatteryIcon.setColorFilter(muted)
+            binding.tvBatteryPercent.text = "..."
+            binding.tvBatteryPercent.setTextColor(muted)
+            return
+        }
+
+        binding.cardBatteryPill.alpha = 1.0f
+        val pct = store.getBatteryPercent()
+        if (pct == null) {
+            binding.ivBatteryIcon.setImageResource(R.drawable.ic_battery_unknown)
+            binding.ivBatteryIcon.setColorFilter(muted)
+            binding.tvBatteryPercent.text = "--%"
+            binding.tvBatteryPercent.setTextColor(muted)
+            return
+        }
+
+        val (iconRes, colorRes) = when {
+            pct >= 70 -> R.drawable.ic_battery_full to R.color.accent_green
+            pct >= 30 -> R.drawable.ic_battery_mid to R.color.accent_amber_soft
+            else -> R.drawable.ic_battery_low to R.color.accent_red
+        }
+        val tintColor = ContextCompat.getColor(this, colorRes)
+        binding.ivBatteryIcon.setImageResource(iconRes)
+        binding.ivBatteryIcon.setColorFilter(tintColor)
+        binding.tvBatteryPercent.text = "${pct}%"
+        binding.tvBatteryPercent.setTextColor(tintColor)
+    }
+
+    private fun fetchBatteryLevel(userInitiated: Boolean) {
+        if (!hasBlePermissions()) {
+            if (userInitiated) requestRequiredPermissions()
+            return
+        }
+        val device = store.getDevice() ?: return
+        val manager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        val btAdapter = manager.adapter
+        if (btAdapter == null || !btAdapter.isEnabled) {
+            if (userInitiated) {
+                Toast.makeText(this, "블루투스를 먼저 켜 주세요.", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        if (!isReadingBattery.compareAndSet(false, true)) return
+        renderBatteryPill()
+
+        batteryExecutor.execute {
+            val res = BleExecutor.readBatteryLevel(applicationContext, device)
+            if (res.success && res.percent != null) {
+                store.saveBattery(res.percent)
+            }
+            mainHandler.post {
+                isReadingBattery.set(false)
+                if (!isFinishing && !isDestroyed) {
+                    renderBatteryPill()
+                    if (userInitiated) {
+                        val msg = if (res.success && res.percent != null) {
+                            "배터리 ${res.percent}%"
+                        } else {
+                            res.message
+                        }
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
     }
 
     private fun triggerImmediateCommand(turnOn: Boolean) {
@@ -565,6 +661,7 @@ class MainActivity : AppCompatActivity() {
                 store.appendLog("기기 연결: ${selected.name}")
                 refreshUi()
                 Toast.makeText(this, "${selected.name} 연결됨", Toast.LENGTH_SHORT).show()
+                fetchBatteryLevel(userInitiated = false)
             }
             .setNegativeButton("취소") { _, _ -> stopScan() }
             .setOnDismissListener { stopScan() }

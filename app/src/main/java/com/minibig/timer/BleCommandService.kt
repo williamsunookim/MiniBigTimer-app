@@ -52,6 +52,7 @@ class BleCommandService : Service() {
                     postResultNotification("미니빅 실행 실패", "등록된 기기가 없습니다.")
                 } else {
                     val res = BleExecutor.sendSwitchCommand(this, device, turnOn)
+                    res.batteryPercent?.let { store.saveBattery(it) }
                     val prefix = if (res.success) "성공" else "실패"
                     store.appendLog("[$label] $actionText $prefix - ${res.message}")
                     postResultNotification(

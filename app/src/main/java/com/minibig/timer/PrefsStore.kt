@@ -11,6 +11,7 @@ class PrefsStore(context: Context) {
     private val prefs = context.getSharedPreferences("minibig_timer_prefs", Context.MODE_PRIVATE)
 
     fun saveDevice(device: DeviceConfig) {
+        val prev = getDevice()
         val obj = JSONObject().apply {
             put("address", device.address)
             put("name", device.name)
@@ -18,8 +19,26 @@ class PrefsStore(context: Context) {
             put("isLegacy", device.isLegacy)
             put("dpId", device.dpId)
         }
-        prefs.edit().putString(KEY_DEVICE, obj.toString()).apply()
+        val editor = prefs.edit().putString(KEY_DEVICE, obj.toString())
+        if (prev == null || prev.address != device.address) {
+            editor.remove(KEY_BATTERY_PERCENT).remove(KEY_BATTERY_UPDATED_AT)
+        }
+        editor.apply()
     }
+
+    fun saveBattery(percent: Int) {
+        prefs.edit()
+            .putInt(KEY_BATTERY_PERCENT, percent.coerceIn(0, 100))
+            .putLong(KEY_BATTERY_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+    }
+
+    fun getBatteryPercent(): Int? {
+        val v = prefs.getInt(KEY_BATTERY_PERCENT, -1)
+        return if (v in 0..100) v else null
+    }
+
+    fun getBatteryUpdatedAt(): Long = prefs.getLong(KEY_BATTERY_UPDATED_AT, 0L)
 
     fun getDevice(): DeviceConfig? {
         val raw = prefs.getString(KEY_DEVICE, null) ?: return null
@@ -164,6 +183,8 @@ class PrefsStore(context: Context) {
 
     companion object {
         private const val KEY_DEVICE = "device_config"
+        private const val KEY_BATTERY_PERCENT = "battery_percent"
+        private const val KEY_BATTERY_UPDATED_AT = "battery_updated_at"
         private const val KEY_SCHEDULES = "schedules"
         private const val KEY_TIMERS = "countdown_timers"
         private const val KEY_NEXT_ID = "next_schedule_id"
