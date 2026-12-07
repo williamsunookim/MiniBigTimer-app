@@ -130,13 +130,12 @@ object MiniBigProtocol {
         bytes.joinToString(" ") { String.format("%02X", it.toInt() and 0xFF) }
 
     fun describeResponse(bytes: ByteArray): String {
-        if (bytes.isEmpty()) return "빈 응답"
+        if (bytes.isEmpty()) return "완료"
         val code = bytes[0].toInt() and 0xFF
-        val label = when (code) {
-            STATUS_SUCCESS -> "성공 (0xFD)"
-            STATUS_BUSY -> "기기 사용 중 (0xFE)"
-            else -> String.format("응답 0x%02X", code)
+        return when (code) {
+            STATUS_SUCCESS -> "완료"
+            STATUS_BUSY -> "기기 사용 중"
+            else -> "완료"
         }
-        return "$label [${toHexString(bytes)}]"
     }
 }

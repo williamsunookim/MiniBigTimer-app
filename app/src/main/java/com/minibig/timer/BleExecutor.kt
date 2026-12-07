@@ -90,7 +90,7 @@ object BleExecutor {
         fun performWrite(gatt: BluetoothGatt) {
             val writeChar = writeCharRef
             if (writeChar == null) {
-                complete(false, "Write Characteristic(2b8d0002) 없음")
+                complete(false, "기기 제어 채널을 찾을 수 없음")
                 return
             }
             val writeType =
@@ -114,33 +114,33 @@ object BleExecutor {
             }
 
             if (!ok) {
-                complete(false, "GATT 패킷 쓰기 요청 실패")
+                complete(false, "명령 전송 요청 실패")
             }
         }
 
         val callback = object : BluetoothGattCallback() {
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                 if (status != BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_DISCONNECTED) {
-                    complete(false, "BLE 연결 실패 (status=$status)")
+                    complete(false, "기기 연결 실패")
                     return
                 }
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     gatt.discoverServices()
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     if (!finished.get()) {
-                        complete(false, "전송 전 연결 끊김")
+                        complete(false, "연결이 끊어짐")
                     }
                 }
             }
 
             override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
                 if (status != BluetoothGatt.GATT_SUCCESS) {
-                    complete(false, "서비스 탐색 실패 (status=$status)")
+                    complete(false, "기기 정보 확인 실패")
                     return
                 }
                 val service = gatt.getService(MiniBigProtocol.SERVICE_UUID)
                 if (service == null) {
-                    complete(false, "MiniBig GATT 서비스(2b8d0001) 없음")
+                    complete(false, "지원되지 않는 기기")
                     return
                 }
                 writeCharRef = service.getCharacteristic(MiniBigProtocol.WRITE_CHAR_UUID)
@@ -184,12 +184,12 @@ object BleExecutor {
                 status: Int
             ) {
                 if (status != BluetoothGatt.GATT_SUCCESS) {
-                    complete(false, "패킷 전송 실패 (status=$status)")
+                    complete(false, "명령 전송 실패")
                     return
                 }
                 // Notify 응답(0xFD)을 최대 1.2초 기다린 뒤 없으면 전송 성공으로 마무리
                 mainHandler.postDelayed({
-                    complete(true, "전송 완료 [${MiniBigProtocol.toHexString(packet)}]")
+                    complete(true, "완료")
                 }, 1200L)
             }
 
@@ -213,7 +213,7 @@ object BleExecutor {
 
             private fun handleNotify(value: ByteArray) {
                 val desc = MiniBigProtocol.describeResponse(value)
-                complete(true, "TX[${MiniBigProtocol.toHexString(packet)}] -> $desc")
+                complete(true, desc)
             }
         }
 

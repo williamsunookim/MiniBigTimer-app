@@ -91,18 +91,6 @@
                     app:tint="@color/text_secondary" />
 
                 <ImageButton
-                    android:id="@+id/btnDeviceSettings"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_circle_surface"
-                    android:contentDescription="기기 설정"
-                    android:padding="10dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_tune"
-                    app:tint="@color/text_secondary" />
-
-                <ImageButton
                     android:id="@+id/btnLogs"
                     android:layout_width="42dp"
                     android:layout_height="42dp"

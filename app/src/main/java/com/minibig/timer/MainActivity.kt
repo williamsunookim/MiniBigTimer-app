@@ -35,7 +35,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.minibig.timer.databinding.ActivityMainBinding
 import com.minibig.timer.databinding.DialogCustomTimerBinding
-import com.minibig.timer.databinding.DialogDeviceSettingsBinding
 import com.minibig.timer.databinding.DialogLogsBinding
 import com.minibig.timer.databinding.DialogScheduleBinding
 import java.util.Calendar
@@ -143,7 +142,6 @@ class MainActivity : AppCompatActivity() {
                 requestRequiredPermissions()
             }
         }
-        binding.btnDeviceSettings.setOnClickListener { showDeviceSettingsDialog() }
         binding.btnBatteryOptimize.setOnClickListener { requestBatteryOptimizationExemption() }
         binding.btnLogs.setOnClickListener { showLogsDialog() }
 
@@ -536,8 +534,7 @@ class MainActivity : AppCompatActivity() {
                 val isNew = !foundDevices.containsKey(addr)
                 foundDevices[addr] = cfg
                 if (isNew) {
-                    val modeTag = if (adv.isLegacy) "Legacy" else "Modern"
-                    displayLabels.add("$name\n$addr · IDV:${adv.idvHex} ($modeTag)")
+                    displayLabels.add("$name\n$addr")
                     listDialog?.listView?.let { lv ->
                         @Suppress("UNCHECKED_CAST")
                         (lv.adapter as? android.widget.ArrayAdapter<String>)?.notifyDataSetChanged()
@@ -565,7 +562,7 @@ class MainActivity : AppCompatActivity() {
                 stopScan()
                 val selected = foundDevices.values.elementAtOrNull(which) ?: return@setAdapter
                 store.saveDevice(selected)
-                store.appendLog("기기 등록: ${selected.name} (IDV=${selected.idvHex})")
+                store.appendLog("기기 연결: ${selected.name}")
                 refreshUi()
                 Toast.makeText(this, "${selected.name} 연결됨", Toast.LENGTH_SHORT).show()
             }
@@ -592,38 +589,6 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }, 10_000L)
-    }
-
-    private fun showDeviceSettingsDialog() {
-        val current = store.getDevice()
-        if (current == null) {
-            Toast.makeText(this, "먼저 기기를 연결해 주세요.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val dlgBinding = DialogDeviceSettingsBinding.inflate(LayoutInflater.from(this))
-        dlgBinding.etIdv.setText(current.idvHex)
-        dlgBinding.etDpId.setText(current.dpId.toString())
-        dlgBinding.switchLegacy.isChecked = current.isLegacy
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle("기기 설정 (${current.name})")
-            .setView(dlgBinding.root)
-            .setPositiveButton("저장") { _, _ ->
-                val newIdv = dlgBinding.etIdv.text?.toString()?.trim()?.uppercase()
-                    ?.ifBlank { current.idvHex } ?: current.idvHex
-                val newDp = dlgBinding.etDpId.text?.toString()?.toIntOrNull() ?: 0
-                val updated = current.copy(
-                    idvHex = newIdv.padStart(4, '0').take(4),
-                    dpId = newDp,
-                    isLegacy = dlgBinding.switchLegacy.isChecked
-                )
-                store.saveDevice(updated)
-                store.appendLog("설정 변경: IDV=${updated.idvHex}, Legacy=${updated.isLegacy}, DP=${updated.dpId}")
-                refreshUi()
-            }
-            .setNegativeButton("취소", null)
-            .show()
     }
 
     private fun showLogsDialog() {
