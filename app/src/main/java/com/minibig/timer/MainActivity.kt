@@ -166,8 +166,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvLogs.text = if (logs.isEmpty()) {
             "로그가 아직 없습니다."
         } else {
-            logs.joinToString("
-")
+            logs.joinToString("\n")
         }
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -238,8 +237,7 @@ class MainActivity : AppCompatActivity() {
                 foundDevices[addr] = cfg
                 if (isNew) {
                     val modeTag = if (adv.isLegacy) "Legacy" else "Modern"
-                    displayLabels.add("$name
-$addr · IDV:${adv.idvHex} ($modeTag)")
+                    displayLabels.add("$name\n$addr · IDV:${adv.idvHex} ($modeTag)")
                     listDialog?.listView?.let { lv ->
                         @Suppress("UNCHECKED_CAST")
                         (lv.adapter as? android.widget.ArrayAdapter<String>)?.notifyDataSetChanged()

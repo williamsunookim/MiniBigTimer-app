@@ -216,8 +216,7 @@
                 android:background="@color/surface_card"
                 android:gravity="center"
                 android:padding="28dp"
-                android:text="등록된 예약이 없습니다.
-오른쪽 아래 [+ 예약 추가] 버튼을 눌러 설정해 보세요."
+                android:text="등록된 예약이 없습니다.\n오른쪽 아래 [+ 예약 추가] 버튼을 눌러 설정해 보세요."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 android:layout_marginBottom="16dp" />
